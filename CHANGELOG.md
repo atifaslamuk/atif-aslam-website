@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.3 (22 December 2026)
+
+- Home: title line now reads "independent trader and strategist"; the introduction keeps only the Keyreckon sentence.
+
 ## 1.1.2 (22 December 2026)
 
 - Home introduction: trading strategies now mention technical analysis; the line about 12 years in financial services moved out of the introduction (it remains on the Experience page).
