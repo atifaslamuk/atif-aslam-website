@@ -4,7 +4,7 @@ Founder of Keyreckon, creator of FDASH Terminal and independent trader.
 
 Live at https://atifaslamuk.github.io/atif-aslam-website/
 
-**Version:** 1.1.0
+**Version:** 1.1.1
 
 ## What is in this folder
 

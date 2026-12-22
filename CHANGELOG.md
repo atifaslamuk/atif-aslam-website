@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.1 (22 December 2026)
+
+- Footer shows a GitHub link next to LinkedIn and email.
+
 ## 1.1.0 (22 December 2026)
 
 - Keyreckon and FDASH Terminal pages now show galleries of real product screens; select one to enlarge it (arrow keys and Esc work). Images are in `img/` and load only when needed.
