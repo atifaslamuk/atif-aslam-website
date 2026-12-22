@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.1.0 (22 December 2026)
+
+- Keyreckon and FDASH Terminal pages now show galleries of real product screens; select one to enlarge it (arrow keys and Esc work). Images are in `img/` and load only when needed.
+- Keyreckon page links to the live site, keyreckon.com.
+- Trading page and position size calculator removed. The site now has four pages: Home, Keyreckon, FDASH Terminal and Experience.
+- Footer shows LinkedIn and hello@keyreckon.com.
+- Share preview uses the full image address, so LinkedIn and other sites show the picture.
+- Home introduction reworded.
+- Checked at 375 and 1440 px wide, with no script errors.
+
 ## 1.0.0 (17 December 2026)
 
 First public version.
