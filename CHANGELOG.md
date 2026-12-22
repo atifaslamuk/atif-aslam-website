@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.2 (22 December 2026)
+
+- Home introduction: trading strategies now mention technical analysis; the line about 12 years in financial services moved out of the introduction (it remains on the Experience page).
+
 ## 1.1.1 (22 December 2026)
 
 - Footer shows a GitHub link next to LinkedIn and email.
