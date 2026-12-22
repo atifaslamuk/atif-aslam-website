@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.5 (22 December 2026)
+
+- "Strategist" changed to "analyst" in the title line, description, share image and share text.
+
 ## 1.1.4 (22 December 2026)
 
 - Share preview: new image and description reading "independent trader and strategist", and a fuller share title.
