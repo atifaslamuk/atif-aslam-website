@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.1.0 (23 December 2026)
+
+- New light grey design with a teal accent and darker, stronger text, replacing the black background.
+- A soft flowing silk wave behind the first screen.
+- Treasury panel: a quantum scan sweeps the coins, and a "Move it early" button sends the exposed coins to fresh addresses, with the bars and counter following.
+- Luck test panel: balls fall through pegs into a bell curve of random-timing results, with the real start marked; the real validation screen is linked below it.
+- Research desk panel: quotes stream through the seven modules, changing colour, with some filtered out at Validation and Risk.
+- New share image to match; the menu now floats over the top of the page.
+
 ## 2.0.0 (23 December 2026)
 
 - New design: a dark night-sky page with a star field behind the whole page, shooting stars and a passing satellite.

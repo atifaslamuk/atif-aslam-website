@@ -1,10 +1,11 @@
 /* Atif Aslam: night sky, chain browser, strategy lab, address type and questions. Nothing leaves the page. */
 (() => {
   'use strict';
+  document.documentElement.classList.add('js');
   const $ = id => document.getElementById(id);
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const DPR = () => Math.min(devicePixelRatio || 1, 2);
-  const C = { gold: '#f2b84b', gold2: '#ffd27a', red: '#ff6b5e', blue: '#7c9bff', green: '#4fd18b', violet: '#b48cff', fg: '#eef1f5', quiet: '#9aa5b3', dim: '#76818f', line: '#1d2631', card: '#0d121a' };
+  const C = { gold: '#0f7a6c', gold2: '#0b5f54', red: '#d64534', blue: '#3d5fe0', green: '#178a55', violet: '#7a4fe0', fg: '#0a1520', quiet: '#334252', dim: '#4f5d6c', line: '#d6ddd8', card: '#ffffff' };
   /* run once, the first time an element is on screen */
   const seen = (el, fn, margin = '0px 0px -12% 0px') => {
     if (!el) return;
@@ -25,6 +26,7 @@
         they fly off to become data, and come back later.
      ========================================================= */
   const hooks = {};
+  const cssv = (el, v) => getComputedStyle(el).getPropertyValue(v).trim();
   const Sky = (() => {
     const cv = $('sky');
     if (!cv) return { take: () => [] };
@@ -34,7 +36,7 @@
     const WORDS = ['BTC/USD', 'P2TR', 'P2WPKH', 'SHA-256', 'RIPEMD-160', 'BIP84', 'bc1q…', 'σ 0.42', 'Sharpe 1.12', 'Δ +0.36%', 'β 0.87', '0x3f…a1', 'VaR 95%', 'P2PKH', 'xpub', 'DSR 0.91', '277.95 BTC', '5 sat/vB', 'walk-forward', 'secp256k1', 'p < 0.05', 'block 912,408', '+2.4σ', 'OHLC', 'drawdown −27%'];
     /* a soft glow sprite per colour, drawn with drawImage (cheap) */
     const sprite = (rgb) => { const c = document.createElement('canvas'); c.width = c.height = 32; const x = c.getContext('2d'), gr = x.createRadialGradient(16, 16, 0, 16, 16, 16); gr.addColorStop(0, `rgba(${rgb},1)`); gr.addColorStop(.25, `rgba(${rgb},.45)`); gr.addColorStop(1, `rgba(${rgb},0)`); x.fillStyle = gr; x.fillRect(0, 0, 32, 32); return c; };
-    const GLOW = { w: sprite('235,240,255'), g: sprite('255,210,122') };
+    const GLOW = { w: sprite('40,55,66'), g: sprite('20,130,115') };
     const build = () => {
       ({ g, w: W, h: H } = fit(cv));
       const n = Math.round(W * H / 3600);
@@ -54,17 +56,17 @@
       /* rising market words */
       if (!still && W > 700 && t > nextGlyph) { glyphs.push({ x: rr(20, W - 140), y: H + 10, vy: rr(9, 20), txt: WORDS[R() * WORDS.length | 0], life: 0, max: rr(10, 16), size: rr(10.5, 13), gold: R() < .3 }); nextGlyph = t + rr(.7, 1.5); }
       glyphs = glyphs.filter(q => (q.life += dt) < q.max);
-      for (const q of glyphs) { q.y -= q.vy * dt; const k = Math.sin(Math.PI * q.life / q.max); g.fillStyle = q.gold ? `rgba(242,184,75,${.2 * k})` : `rgba(170,205,195,${.17 * k})`; g.font = `400 ${q.size}px "Geist Mono", ui-monospace, monospace`; g.fillText(q.txt, q.x, q.y); }
+      for (const q of glyphs) { q.y -= q.vy * dt; const k = Math.sin(Math.PI * q.life / q.max); g.fillStyle = q.gold ? `rgba(15,122,108,${.2 * k})` : `rgba(35,60,66,${.17 * k})`; g.font = `400 ${q.size}px "Geist Mono", ui-monospace, monospace`; g.fillText(q.txt, q.x, q.y); }
       /* constellation lines */
       g.lineWidth = .7;
-      for (const [a, b] of links) { if (a.gone > t || b.gone > t) continue; const [ax, ay] = pos(a), [bx, by] = pos(b); if (Math.abs(ay - by) > 260) continue; g.strokeStyle = 'rgba(200,225,215,.09)'; g.beginPath(); g.moveTo(ax, ay); g.lineTo(bx, by); g.stroke(); }
+      for (const [a, b] of links) { if (a.gone > t || b.gone > t) continue; const [ax, ay] = pos(a), [bx, by] = pos(b); if (Math.abs(ay - by) > 260) continue; g.strokeStyle = 'rgba(30,55,60,.13)'; g.beginPath(); g.moveTo(ax, ay); g.lineTo(bx, by); g.stroke(); }
       /* stars */
       for (const s of stars) {
         if (s.gone > t) continue;
         const back = s.back > t - 1.5 ? Math.max(0, (t - s.back) / 1.5) : 1;
         const tw = (still ? .85 : .55 + .45 * Math.sin(t * s.s + s.p)) * back, [x, y] = pos(s);
-        if (s.bright) { const k = 10 + 6 * tw; g.globalAlpha = .55 * tw; g.drawImage(s.gold ? GLOW.g : GLOW.w, x - k, y - k, 2 * k, 2 * k); g.globalAlpha = 1; }
-        g.fillStyle = s.gold ? `rgba(255,214,140,${tw})` : `rgba(228,238,240,${tw * .9})`;
+        if (s.bright) { const k = 10 + 6 * tw; g.globalAlpha = .2 * tw; g.drawImage(s.gold ? GLOW.g : GLOW.w, x - k, y - k, 2 * k, 2 * k); g.globalAlpha = 1; }
+        g.fillStyle = s.gold ? `rgba(15,110,98,${tw})` : `rgba(25,38,46,${tw * .9})`;
         g.beginPath(); g.arc(x, y, s.r, 0, 6.2832); g.fill();
       }
       if (!still) {
@@ -74,16 +76,16 @@
           m.x += m.vx * dt; m.y += m.vy * dt;
           const k = Math.sin(Math.PI * m.life / m.max), sp = Math.hypot(m.vx, m.vy), ux = m.vx / sp, uy = m.vy / sp;
           const grd = g.createLinearGradient(m.x, m.y, m.x - ux * m.len, m.y - uy * m.len);
-          grd.addColorStop(0, `rgba(255,244,220,${.95 * k})`); grd.addColorStop(.3, `rgba(242,184,75,${.4 * k})`); grd.addColorStop(1, 'rgba(242,184,75,0)');
+          grd.addColorStop(0, `rgba(10,95,84,${.95 * k})`); grd.addColorStop(.3, `rgba(15,122,108,${.4 * k})`); grd.addColorStop(1, 'rgba(15,122,108,0)');
           g.strokeStyle = grd; g.lineWidth = 1.7; g.beginPath(); g.moveTo(m.x, m.y); g.lineTo(m.x - ux * m.len, m.y - uy * m.len); g.stroke();
           g.globalAlpha = k; g.drawImage(GLOW.g, m.x - 9, m.y - 9, 18, 18); g.globalAlpha = 1;
         }
         if (!sat && t > nextSat) { const l = R() < .5; sat = { x: l ? -20 : W + 20, y: rr(H * .06, H * .45), vx: (l ? 1 : -1) * rr(30, 46), vy: rr(-5, 5), t: 0 }; }
         if (sat) {
           sat.x += sat.vx * dt; sat.y += sat.vy * dt; sat.t += dt;
-          g.fillStyle = 'rgba(225,232,240,.9)'; g.beginPath(); g.arc(sat.x, sat.y, 1.5, 0, 6.2832); g.fill();
-          g.fillStyle = 'rgba(225,232,240,.5)'; g.fillRect(sat.x - 5, sat.y - .5, 3, 1); g.fillRect(sat.x + 2, sat.y - .5, 3, 1);
-          if ((sat.t * 1.3) % 1 < .12) { g.globalAlpha = .9; g.drawImage(sprite.red || (sprite.red = sprite('255,107,94')), sat.x - 7, sat.y - 7, 14, 14); g.globalAlpha = 1; }
+          g.fillStyle = 'rgba(30,42,54,.9)'; g.beginPath(); g.arc(sat.x, sat.y, 1.5, 0, 6.2832); g.fill();
+          g.fillStyle = 'rgba(30,42,54,.5)'; g.fillRect(sat.x - 5, sat.y - .5, 3, 1); g.fillRect(sat.x + 2, sat.y - .5, 3, 1);
+          if ((sat.t * 1.3) % 1 < .12) { g.globalAlpha = .9; g.drawImage(sprite.red || (sprite.red = sprite('214,69,52')), sat.x - 7, sat.y - 7, 14, 14); g.globalAlpha = 1; }
           if (sat.x < -40 || sat.x > W + 40) { sat = null; nextSat = t + rr(12, 22); }
         }
       }
@@ -110,6 +112,45 @@
   })();
 
   /* =========================================================
+     1b. The silk wave: a soft, slowly flowing ribbon behind the
+         first screen (only in themes that set --wave colours)
+     ========================================================= */
+  (() => {
+    const cv = $('wave'), root = document.documentElement;
+    if (!cv || !cssv(root, '--w1')) return;
+    const cols = ['--w1', '--w2', '--w3', '--w4'].map(v => cssv(root, v));
+    let g, W, H, on = true, raf = 0, last = 0;
+    const size = () => { const r = cv.getBoundingClientRect(); cv.width = Math.round(r.width); cv.height = Math.round(r.height); W = cv.width; H = cv.height; g = cv.getContext('2d'); };
+    size();
+    const blurOK = 'filter' in g;
+    const grad = (a) => { const gr = g.createLinearGradient(0, H, W, 0); cols.forEach((c, i) => gr.addColorStop(i / (cols.length - 1), c)); g.globalAlpha = a; return gr; };
+    /* the ribbon's centre line rises from lower left to upper right and breathes */
+    const mid = (x, t, j) => H * .78 - (x / W) * H * .62 + Math.sin(x * .0042 + t * .35 + j * .035) * H * .07 + Math.sin(x * .0011 - t * .22 + j * .02) * H * .1;
+    const draw = now => {
+      const t = now / 1000;
+      if (now - last < 33 && !still) { raf = requestAnimationFrame(draw); return; }
+      last = now;
+      g.clearRect(0, 0, W, H);
+      /* 1: a wide soft glow */
+      if (blurOK) { g.filter = 'blur(38px)'; g.strokeStyle = grad(.55); g.lineWidth = H * .22; g.beginPath(); for (let x = -60; x <= W + 60; x += 30) { const y = mid(x, t, 20); x < -50 ? g.moveTo(x, y) : g.lineTo(x, y); } g.stroke(); g.filter = 'none'; }
+      /* 2: the silk: many fine lines that fan out and twist */
+      g.strokeStyle = grad(.22); g.lineWidth = 1;
+      for (let j = 0; j < 46; j++) {
+        const spread = (j - 23) * (2.2 + 1.6 * Math.sin(t * .3 + j * .05));
+        g.beginPath();
+        for (let x = -40; x <= W + 40; x += 24) { const y = mid(x, t, j) + spread * (0.6 + 0.4 * Math.sin(x * .003 + t * .4)); x < -30 ? g.moveTo(x, y) : g.lineTo(x, y); }
+        g.stroke();
+      }
+      g.globalAlpha = 1;
+      if (on && !still && !document.hidden) raf = requestAnimationFrame(draw);
+    };
+    raf = requestAnimationFrame(draw);
+    if ('IntersectionObserver' in window) new IntersectionObserver(([e]) => { on = e.isIntersecting; cancelAnimationFrame(raf); if (on) raf = requestAnimationFrame(draw); }).observe(cv);
+    document.addEventListener('visibilitychange', () => { cancelAnimationFrame(raf); if (on && !document.hidden) raf = requestAnimationFrame(draw); });
+    let to; addEventListener('resize', () => { clearTimeout(to); to = setTimeout(() => { size(); requestAnimationFrame(draw); }, 150); });
+  })();
+
+  /* =========================================================
      2. Flights: a star leaves the sky, curves through the
         page and lands on a figure, which lights up as it lands
      ========================================================= */
@@ -120,7 +161,7 @@
     let g, W, H, raf = 0, flights = [], flashes = [];
     const resize = () => ({ g, w: W, h: H } = fit(cv)); resize();
     addEventListener('resize', resize);
-    const COL = { red: [255, 107, 94], blue: [124, 155, 255], violet: [180, 140, 255], green: [79, 209, 139], gold: [242, 184, 75], white: [235, 240, 245] };
+    const COL = { red: [214, 69, 52], blue: [61, 95, 224], violet: [122, 79, 224], green: [23, 138, 85], gold: [15, 122, 108], white: [30, 45, 60] };
     const ease = k => k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
     const at = (f, k, px, py) => { const ex = px + f.ox, ey = py + f.oy, cx = (f.sx + ex) / 2 + f.bx, cy = Math.min(f.sy, ey) - f.by, u = 1 - k; return [u * u * f.sx + 2 * u * k * cx + k * k * ex, u * u * f.sy + 2 * u * k * cy + k * k * ey]; };
     const frame = now => {
@@ -226,7 +267,7 @@
       else go();
     }
     const lis = o.querySelectorAll('.pipe li');
-    if (lis.length) {
+    if (lis.length && !o.querySelector('.pipe[data-flow]')) {
       if (fly) { const P = [...lis].map(li => { const a = o.getBoundingClientRect(), r = li.getBoundingClientRect(); return { anchor: o, x: r.left - a.left + 11, y: r.top - a.top + r.height / 2, c: 'gold', land: lit(li) }; }); fly(P, { spread: 1.4, w: 1.2 }); }
       let i = 0; const go = () => { lis.forEach((l, j) => l.classList.toggle('lit', still || j === i % lis.length)); i++; };
       setTimeout(() => { go(); if (!still) setInterval(go, 650); }, fly ? 3200 : 0);
@@ -267,9 +308,9 @@
       g.clearRect(0, 0, W, H);
       const top = H * .32, bh = H * .5;
       /* mempool haze along the top */
-      g.fillStyle = 'rgba(124,155,255,.05)'; g.fillRect(0, 0, W, top - 18);
+      g.fillStyle = 'rgba(61,95,224,.05)'; g.fillRect(0, 0, W, top - 18);
       g.font = '500 10.5px "Geist Mono", ui-monospace, monospace'; g.fillStyle = C.dim; g.fillText('MEMPOOL', 14, 18); g.fillText('BLOCKCHAIN →', 14, top - 6);
-      for (const q of pool) { if (!still) q.x += q.v * dt; if (q.x > W + 4) q.x = -4; const y = q.y + Math.sin(t * 1.3 + q.p) * 3; g.fillStyle = q.c ? 'rgba(124,155,255,.5)' : 'rgba(226,233,246,.35)'; g.beginPath(); g.arc(q.x, y, 1.8, 0, 6.2832); g.fill(); }
+      for (const q of pool) { if (!still) q.x += q.v * dt; if (q.x > W + 4) q.x = -4; const y = q.y + Math.sin(t * 1.3 + q.p) * 3; g.fillStyle = q.c ? 'rgba(61,95,224,.5)' : 'rgba(30,42,54,.35)'; g.beginPath(); g.arc(q.x, y, 1.8, 0, 6.2832); g.fill(); }
       /* new transactions fall in */
       if (!still && t > spawn) { drop(0); spawn = t + .16 + R() * .25; }
       sinceBlock += dt;
@@ -285,22 +326,22 @@
       if (shift > .5) { const d = Math.min(shift, shift * 4 * dt + .5); blocks.forEach(b => b.x -= d); }
       blocks = blocks.filter(b => b.x > -BW - 10);
       /* links between blocks */
-      g.strokeStyle = 'rgba(242,184,75,.35)'; g.lineWidth = 1.2;
+      g.strokeStyle = 'rgba(15,122,108,.35)'; g.lineWidth = 1.2;
       for (let i = 1; i < blocks.length; i++) { const a = blocks[i - 1], b = blocks[i]; g.beginPath(); g.moveTo(a.x + BW, top + bh / 2); g.lineTo(b.x, top + bh / 2); g.stroke(); }
       /* blocks */
       for (const b of blocks) {
         const isPending = b === pending();
-        g.fillStyle = isPending ? 'rgba(242,184,75,.06)' : 'rgba(255,255,255,.025)';
-        g.strokeStyle = b.spend ? C.red : b.mine ? C.gold : isPending ? 'rgba(242,184,75,.55)' : C.line;
+        g.fillStyle = isPending ? 'rgba(15,122,108,.06)' : 'rgba(0,0,0,.025)';
+        g.strokeStyle = b.spend ? C.red : b.mine ? C.gold : isPending ? 'rgba(15,122,108,.55)' : C.line;
         g.lineWidth = b.mine || b.spend ? 1.8 : 1;
         if (isPending) g.setLineDash([4, 4]);
         g.beginPath(); g.roundRect ? g.roundRect(b.x, top, BW, bh, 8) : g.rect(b.x, top, BW, bh); g.fill(); g.stroke(); g.setLineDash([]);
         g.fillStyle = isPending ? C.gold : C.dim; g.font = '500 10.5px "Geist Mono", ui-monospace, monospace';
         g.fillText(isPending ? 'next block' : '#' + String(b.h).padStart(5, '0'), b.x + 8, top + 16);
         g.fillStyle = 'rgba(118,129,143,.7)'; g.fillText('000000…' + b.hash, b.x + 8, top + bh - 8);
-        for (const x of b.txs) { g.fillStyle = x.c ? 'rgba(124,155,255,.55)' : 'rgba(226,233,246,.45)'; g.beginPath(); g.arc(b.x + 10 + x.u * (BW - 20), top + 26 + x.v * (bh - 46), 2.1, 0, 6.2832); g.fill(); }
+        for (const x of b.txs) { g.fillStyle = x.c ? 'rgba(61,95,224,.55)' : 'rgba(30,42,54,.45)'; g.beginPath(); g.arc(b.x + 10 + x.u * (BW - 20), top + 26 + x.v * (bh - 46), 2.1, 0, 6.2832); g.fill(); }
         if (b.mine) { g.fillStyle = C.gold; g.beginPath(); g.arc(b.x + BW / 2, top + bh / 2, 6, 0, 6.2832); g.fill(); g.font = '500 10px "Geist Mono", ui-monospace, monospace'; g.fillText('your coins in', b.x + 18, top + bh + 16); }
-        if (b.spend) { g.fillStyle = C.red; g.beginPath(); g.arc(b.x + BW / 2, top + bh / 2, 6, 0, 6.2832); g.fill(); g.fillText('key revealed', b.x + 22, top + bh + 16); g.strokeStyle = 'rgba(255,107,94,.5)'; g.beginPath(); g.arc(b.x + BW / 2, top + bh / 2, 11 + 3 * Math.sin(t * 4), 0, 6.2832); g.stroke(); }
+        if (b.spend) { g.fillStyle = C.red; g.beginPath(); g.arc(b.x + BW / 2, top + bh / 2, 6, 0, 6.2832); g.fill(); g.fillText('key revealed', b.x + 22, top + bh + 16); g.strokeStyle = 'rgba(214,69,52,.5)'; g.beginPath(); g.arc(b.x + BW / 2, top + bh / 2, 11 + 3 * Math.sin(t * 4), 0, 6.2832); g.stroke(); }
       }
       /* falling dots */
       drops = drops.filter(d => {
@@ -311,7 +352,7 @@
           else p.txs.push({ u: (d.x - p.x - 10) / (BW - 20), v: (d.ty - top - 26) / (bh - 46), c: R() < .5 ? 0 : 1 });
           return false;
         }
-        const col = d.kind === 1 ? C.gold : d.kind === 2 ? C.red : 'rgba(226,233,246,.8)';
+        const col = d.kind === 1 ? C.gold : d.kind === 2 ? C.red : 'rgba(30,42,54,.8)';
         g.fillStyle = col; g.beginPath(); g.arc(d.x, d.y, d.kind ? 5 : 2.1, 0, 6.2832); g.fill();
         if (d.kind) { g.strokeStyle = col; g.globalAlpha = .35; g.beginPath(); g.moveTo(d.x, d.y); g.lineTo(d.x, d.y - 28); g.stroke(); g.globalAlpha = 1; }
         return true;
@@ -381,15 +422,15 @@
     const els = { fast: $('fast'), slow: $('slow'), fV: $('fV'), sV: $('sV'), mS: $('mS'), mSb: $('mSb'), mD: $('mD'), mT: $('mT'), mE: $('mE'), verdict: $('verdict') };
     const yScale = (arr, h, pad = 10) => { let lo = Infinity, hi = -Infinity; for (const v of arr) if (v != null) { lo = Math.min(lo, v); hi = Math.max(hi, v); } const sp = hi - lo || 1; return v => pad + (h - 2 * pad) * (1 - (v - lo) / sp); };
     const line = (g, arr, xs, ys, upto, col, w) => { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); let started = false; for (let i = 0; i < upto; i++) { if (arr[i] == null) continue; const x = xs(i), y = ys(arr[i]); if (!started) { g.moveTo(x, y); started = true; } else g.lineTo(x, y); } g.stroke(); };
-    const gridLines = (g, w, h) => { g.strokeStyle = 'rgba(255,255,255,.04)'; g.lineWidth = 1; for (let i = 1; i < 4; i++) { g.beginPath(); g.moveTo(0, h * i / 4); g.lineTo(w, h * i / 4); g.stroke(); } };
+    const gridLines = (g, w, h) => { g.strokeStyle = 'rgba(0,0,0,.06)'; g.lineWidth = 1; for (let i = 1; i < 4; i++) { g.beginPath(); g.moveTo(0, h * i / 4); g.lineTo(w, h * i / 4); g.stroke(); } };
     let cur = null, base = null;
     const drawPrice = () => {
       const { g, w, h } = fit(pxCv), upto = Math.max(2, Math.floor(N * drawK)), xs = i => i / (N - 1) * w, ys = yScale(px, h, 14);
       gridLines(g, w, h);
       /* shade the days in the market */
-      g.fillStyle = 'rgba(79,209,139,.06)';
+      g.fillStyle = 'rgba(23,138,85,.06)';
       for (let i = 1; i < upto; i++) if (cur.pos[i]) g.fillRect(xs(i - 1), 0, xs(1) + .6, h);
-      line(g, px, xs, ys, upto, 'rgba(226,233,246,.85)', 1.1);
+      line(g, px, xs, ys, upto, 'rgba(30,42,54,.85)', 1.1);
       line(g, cur.a, xs, ys, upto, C.gold, 1.6);
       line(g, cur.b, xs, ys, upto, C.blue, 1.6);
       for (let i = 1; i < upto; i++) if (cur.pos[i] !== cur.pos[i - 1]) {
@@ -404,14 +445,14 @@
       const { g, w, h } = fit($('eqCv')), upto = Math.max(2, Math.floor(N * drawK)), xs = i => i / (N - 1) * w;
       const ys = yScale(cur.s.curve.concat(base.curve), h, 10);
       gridLines(g, w, h);
-      g.strokeStyle = 'rgba(255,255,255,.12)'; g.setLineDash([3, 4]); g.beginPath(); g.moveTo(0, ys(100)); g.lineTo(w, ys(100)); g.stroke(); g.setLineDash([]);
-      line(g, base.curve, xs, ys, upto, '#6c7785', 1.3);
+      g.strokeStyle = 'rgba(0,0,0,.2)'; g.setLineDash([3, 4]); g.beginPath(); g.moveTo(0, ys(100)); g.lineTo(w, ys(100)); g.stroke(); g.setLineDash([]);
+      line(g, base.curve, xs, ys, upto, '#9aa3a0', 1.3);
       /* fill under the strategy line */
       g.beginPath(); g.moveTo(0, h); for (let i = 0; i < upto; i++) g.lineTo(xs(i), ys(cur.s.curve[i])); g.lineTo(xs(upto - 1), h); g.closePath();
-      const grd = g.createLinearGradient(0, 0, 0, h); grd.addColorStop(0, 'rgba(79,209,139,.25)'); grd.addColorStop(1, 'rgba(79,209,139,0)'); g.fillStyle = grd; g.fill();
+      const grd = g.createLinearGradient(0, 0, 0, h); grd.addColorStop(0, 'rgba(23,138,85,.25)'); grd.addColorStop(1, 'rgba(23,138,85,0)'); g.fillStyle = grd; g.fill();
       line(g, cur.s.curve, xs, ys, upto, C.green, 1.7);
     };
-    const colour = v => { const k = Math.max(-1, Math.min(1, v / 1.2)); return k >= 0 ? `rgba(79,209,139,${.15 + .75 * k})` : `rgba(255,107,94,${.15 + .75 * -k})`; };
+    const colour = v => { const k = Math.max(-1, Math.min(1, v / 1.2)); return k >= 0 ? `rgba(23,138,85,${.15 + .75 * k})` : `rgba(214,69,52,${.15 + .75 * -k})`; };
     const drawHeat = () => {
       const { g, w, h } = fit($('hmCv')), cw = (w - 34) / FASTS.length, ch = (h - 18) / SLOWS.length;
       g.font = '400 10px "Geist Mono", ui-monospace, monospace'; g.fillStyle = C.dim; g.textAlign = 'center';
@@ -419,7 +460,7 @@
       g.textAlign = 'right'; SLOWS.forEach((s, j) => g.fillText(s, 28, ch * j + ch / 2 + 3)); g.textAlign = 'left';
       SLOWS.forEach((s, j) => FASTS.forEach((f, i) => {
         const v = grid[j][i], x = 34 + cw * i, y = ch * j;
-        g.fillStyle = v == null ? 'rgba(255,255,255,.03)' : colour(v); g.fillRect(x + 1.5, y + 1.5, cw - 3, ch - 3);
+        g.fillStyle = v == null ? 'rgba(0,0,0,.04)' : colour(v); g.fillRect(x + 1.5, y + 1.5, cw - 3, ch - 3);
         if (f === fast && s === slow) { g.strokeStyle = C.gold2; g.lineWidth = 2; g.strokeRect(x + 1, y + 1, cw - 2, ch - 2); }
       }));
     };
@@ -427,7 +468,7 @@
       const { g, w, h } = fit($('lkCv')), lo = -1.5, hi = 2, bins = 34, counts = new Array(bins).fill(0);
       for (const v of luck.sims) counts[Math.max(0, Math.min(bins - 1, Math.floor((v - lo) / (hi - lo) * bins)))]++;
       const mx = Math.max(...counts), bw = w / bins;
-      counts.forEach((c, i) => { const bh = (h - 22) * c / mx, x = i * bw, v = lo + (i + .5) / bins * (hi - lo); g.fillStyle = v < luck.real ? 'rgba(124,155,255,.55)' : 'rgba(124,155,255,.22)'; g.fillRect(x + 1, h - 16 - bh, bw - 2, bh); });
+      counts.forEach((c, i) => { const bh = (h - 22) * c / mx, x = i * bw, v = lo + (i + .5) / bins * (hi - lo); g.fillStyle = v < luck.real ? 'rgba(61,95,224,.55)' : 'rgba(61,95,224,.22)'; g.fillRect(x + 1, h - 16 - bh, bw - 2, bh); });
       const xr = (luck.real - lo) / (hi - lo) * w;
       g.strokeStyle = C.gold2; g.lineWidth = 2; g.beginPath(); g.moveTo(xr, 4); g.lineTo(xr, h - 16); g.stroke();
       g.fillStyle = C.gold2; g.font = '500 10.5px "Geist Mono", ui-monospace, monospace'; g.textAlign = xr > w - 90 ? 'right' : 'left'; g.fillText(' your strategy', xr + (xr > w - 90 ? -4 : 4), 12); g.textAlign = 'left';
@@ -467,6 +508,237 @@
     seen(pxCv, () => { shown = true; animate(); });
     let to; addEventListener('resize', () => { clearTimeout(to); to = setTimeout(() => { if (shown || still) drawK = 1; drawAll(); }, 150); });
   }
+
+  /* =========================================================
+     4b. Living panels: the treasury, the luck machine, the desk
+     ========================================================= */
+  const rgbOf = h => { h = h.replace('#', ''); if (h.length === 3) h = h.split('').map(c => c + c).join(''); const n = parseInt(h.slice(0, 6), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
+  const mixc = (a, b, k) => a.map((v, i) => Math.round(v + (b[i] - v) * k));
+  const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+  const easeIO = k => k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+  const clamp01 = v => Math.max(0, Math.min(1, v));
+  /* run a canvas loop only while its element is on screen and the tab is visible */
+  const loopWhileSeen = (el, frame) => {
+    let on = false, raf = 0;
+    const go = () => { cancelAnimationFrame(raf); if (on && !document.hidden) raf = requestAnimationFrame(function f(t) { frame(t); raf = requestAnimationFrame(f); }); };
+    if ('IntersectionObserver' in window) new IntersectionObserver(([e]) => { on = e.isIntersecting; go(); }, { rootMargin: '80px' }).observe(el); else { on = true; go(); }
+    document.addEventListener('visibilitychange', go);
+  };
+
+  /* ---- Out 1: the treasury. A quantum scan sweeps the coins; "Move it early" sends the exposed ones to fresh addresses ---- */
+  const treasury = o => {
+    const box = o.querySelector('.dots.btc'), ctl = o.querySelector('.tctl');
+    if (!box || !ctl || box.dataset.art) return; box.dataset.art = 1;
+    const ds = [...box.children], cv = document.createElement('canvas'); cv.className = 'tcv'; cv.setAttribute('aria-hidden', 'true');
+    let g, W, H, slots = [], P = [], mode = 0, k = 0, kFrom = 0, kTo = 0, kT0 = 0, scanT0 = performance.now(), auto = true, ripples = [];
+    const PAD = 14;
+    const layout = () => {
+      ({ g, w: W, h: H } = fit(cv));
+      const b = box.getBoundingClientRect();
+      slots = ds.map(d => { const r = d.getBoundingClientRect(); return [r.left - b.left + r.width / 2 + PAD, r.top - b.top + r.height / 2 + PAD, r.width / 2]; });
+    };
+    box.append(cv); box.classList.add('art'); layout();
+    const ex = ds.map((d, i) => d.classList.contains('d-ex') ? i : -1).filter(i => i >= 0), mv = ds.map((d, i) => d.classList.contains('d-mv') ? i : -1).filter(i => i >= 0), ck = ds.findIndex(d => d.classList.contains('d-ck'));
+    /* where each coin sits today (a) and after moving (b): spent-type coins slide up, exposed coins fly to the end */
+    P = ds.map((d, i) => ({ i, t: d.classList.contains('d-ex') ? 'ex' : d.classList.contains('d-mv') ? 'mv' : 'ck', a: i, b: i, delay: Math.random() * .45, lift: 30 + Math.random() * 70, ph: Math.random() * 6.28, scan: 0 }));
+    mv.forEach((idx, j) => P[idx].b = j); ex.forEach((idx, j) => P[idx].b = mv.length + j); if (ck >= 0) P[ck].b = mv.length + ex.length;
+    const bars = [...o.querySelectorAll('.bar')], redBar = bars[0], blueBar = bars[1];
+    const stat = ctl.querySelector('.tstat'), btns = [...ctl.querySelectorAll('button')];
+    const countTo = (el, from, to, dp) => { if (still) { el.textContent = to.toFixed(dp); return; } const t0 = performance.now(); const st = now => { const q = clamp01((now - t0) / 1400), e = easeIO(q); el.textContent = (from + (to - from) * e).toFixed(dp); if (q < 1) requestAnimationFrame(st); }; requestAnimationFrame(st); };
+    const setMode = (m, user) => {
+      if (user) auto = false;
+      if (m === mode) return; mode = m;
+      kFrom = k; kTo = m; kT0 = performance.now();
+      btns.forEach(b => b.setAttribute('aria-pressed', +b.dataset.m === m));
+      stat.classList.toggle('safe', !!m);
+      stat.innerHTML = '';
+      const b = document.createElement('b'); b.textContent = m ? '0 BTC' : '112.1 BTC';
+      stat.append(b, m ? ' exposed now · fee about 0.00019 BTC' : ' exposed now');
+      if (redBar) { redBar.querySelector('.t i').style.transform = m ? 'scaleX(0)' : ''; countTo(redBar.querySelector('b'), m ? 112.1 : 0, m ? 0 : 112.1, 1); }
+      if (blueBar) { blueBar.querySelector('.t i').style.width = m ? '99.7%' : ''; const v = blueBar.querySelector('b'); countTo(v, m ? 165 : 277.1, m ? 277.1 : 165, m ? 1 : 0); }
+      if (still) k = m;
+    };
+    btns.forEach(b => b.addEventListener('click', () => setMode(+b.dataset.m, true)));
+    /* left alone, it tells the story on its own: today, then moved, then back */
+    let lastSwitch = performance.now();
+    const C = () => ({ red: rgbOf(cssv(o, '--red')), blue: rgbOf(cssv(o, '--blue')), violet: rgbOf(cssv(o, '--violet')), gold: rgbOf(cssv(o, '--gold')), green: rgbOf(cssv(o, '--green')) });
+    let col = C();
+    const frame = now => {
+      const t = now / 1000;
+      if (auto && !still && now - lastSwitch > (mode ? 6500 : 9000)) { lastSwitch = now; setMode(mode ? 0 : 1); }
+      if (kFrom !== kTo) { const q = clamp01((now - kT0) / 2600); k = kFrom + (kTo - kFrom) * q; if (q >= 1) { k = kTo; kFrom = kTo; } }
+      g.clearRect(0, 0, W, H);
+      /* the quantum scan: a soft beam that sweeps the grid while coins are exposed */
+      const settledToday = k < .02;
+      let bx = -999;
+      if (settledToday && !still) {
+        const cyc = 4600, q = ((now - scanT0) % cyc) / 2600;
+        if (q <= 1) {
+          bx = -40 + q * (W + 80);
+          const gr = g.createLinearGradient(bx - 46, 0, bx + 10, 0);
+          gr.addColorStop(0, rgba(col.violet, 0)); gr.addColorStop(.75, rgba(col.violet, .16)); gr.addColorStop(1, rgba(col.gold, .55));
+          g.fillStyle = gr; g.fillRect(bx - 46, 4, 56, H - 8);
+          g.fillStyle = rgba(col.gold, .8); g.fillRect(bx + 9, 4, 1.2, H - 8);
+          g.font = '500 9.5px "Geist Mono", ui-monospace, monospace'; g.fillStyle = rgba(col.gold, .9); g.fillText('QUANTUM SCAN', Math.min(W - 80, Math.max(4, bx - 70)), 11);
+        }
+      }
+      for (const p of P) {
+        const e = easeIO(clamp01((k * 1.45) - p.delay * (kTo ? 1 : .6)));
+        const [ax, ay, r] = slots[p.a], [bx2, by] = slots[p.b];
+        let x = ax + (bx2 - ax) * e, y = ay + (by - ay) * e;
+        if (p.t === 'ex') y -= Math.sin(Math.PI * e) * p.lift;
+        let rad = r;
+        if (p.t === 'ex') {
+          const c = mixc(col.red, col.blue, e);
+          rad = r * (1 + (1 - e) * .07 * Math.sin(t * 2.2 + p.ph));
+          if (bx > -999 && Math.abs(x - bx) < 22) { if (p.scan < now - 2000) { p.scan = now; ripples.push({ x, y, t0: now, c: col.red }); } }
+          const hot = p.scan && now - p.scan < 600 ? 1 - (now - p.scan) / 600 : 0;
+          if (hot) { g.fillStyle = rgba(col.red, .25 * hot); g.beginPath(); g.arc(x, y, rad * 2.4, 0, 6.2832); g.fill(); }
+          if (e > 0 && e < 1) { g.strokeStyle = rgba(c, .35); g.lineWidth = rad * .45; g.beginPath(); g.moveTo(x, y); const pe = Math.max(0, e - .06); g.lineTo(ax + (bx2 - ax) * pe, ay + (by - ay) * pe - Math.sin(Math.PI * pe) * p.lift); g.stroke(); }
+          g.fillStyle = rgba(c, 1 - e * .92); g.beginPath(); g.arc(x, y, rad * (1 + hot * .35), 0, 6.2832); g.fill();
+          if (e > .3) { g.strokeStyle = rgba(c, e); g.lineWidth = 1.5; g.beginPath(); g.arc(x, y, rad - .9, 0, 6.2832); g.stroke(); }
+        } else if (p.t === 'mv') {
+          const wave = k > .98 ? .5 + .5 * Math.sin(t * 2 - (x + y) * .03) : 0;
+          g.strokeStyle = rgba(mixc(col.blue, col.green, wave * .55), .85 + .15 * wave); g.lineWidth = 1.5; g.beginPath(); g.arc(x, y, r - .9, 0, 6.2832); g.stroke();
+        } else {
+          g.setLineDash([2.5, 2.5]); g.strokeStyle = rgba(col.violet, .95); g.lineWidth = 1.5; g.beginPath(); g.arc(x, y, r - .9, t, t + 6.2832); g.stroke(); g.setLineDash([]);
+        }
+      }
+      ripples = ripples.filter(rp => { const q = (now - rp.t0) / 700; if (q >= 1) return false; g.strokeStyle = rgba(rp.c, .6 * (1 - q)); g.lineWidth = 1.2; g.beginPath(); g.arc(rp.x, rp.y, 6 + 16 * q, 0, 6.2832); g.stroke(); return true; });
+    };
+    if (still) { const draw = () => frame(performance.now()); btns.forEach(b => b.addEventListener('click', () => requestAnimationFrame(draw))); requestAnimationFrame(draw); }
+    else loopWhileSeen(o, frame);
+    let to; addEventListener('resize', () => { clearTimeout(to); to = setTimeout(() => { layout(); col = C(); if (still) frame(performance.now()); }, 150); });
+  };
+
+  /* ---- Out 3: the luck machine. Each ball is the strategy with a random start; the gold line is the real start ---- */
+  const galton = o => {
+    const cv = o.querySelector('.galton'), verd = o.querySelector('.gverd');
+    if (!cv) return;
+    const ROWS = 11, BINS = ROWS + 1, REAL = 7; let TOTAL = 200;
+    let g, W, H, balls = [], bins = [], spawned = 0, nextSpawn = 0, phase = 0, phaseT = 0, col;
+    const layout = () => { ({ g, w: W, h: H } = fit(cv)); TOTAL = W < 520 ? 120 : 200; col = { blue: rgbOf(cssv(o, '--blue')), gold: rgbOf(cssv(o, '--gold')), red: rgbOf(cssv(o, '--red')), dim: rgbOf(cssv(o, '--dim')), fg: rgbOf(cssv(o, '--fg')) }; };
+    layout();
+    const reset = () => { balls = []; bins = new Array(BINS).fill(0); spawned = 0; phase = 0; verd.innerHTML = ''; const b = document.createElement('b'); b.textContent = 'Rerunning from random starts…'; verd.append(b); };
+    reset();
+    const geo = () => { const sx = W / (BINS + .6), top = 16, sy = (H * .52) / ROWS, binTop = top + ROWS * sy + 8; return { sx, top, sy, binTop, cx: W / 2, r: Math.min(3.4, sx / 9) }; };
+    const pegX = (G, row, k) => G.cx + (k - row / 2) * G.sx;
+    const binX = (G, b) => G.cx + (b - ROWS / 2) * G.sx;
+    const stackPos = (G, b, n) => { const per = Math.max(1, Math.floor((G.sx - 4) / (G.r * 2 + 1.2))), c = n % per, rr = Math.floor(n / per); return [binX(G, b) + (c - (per - 1) / 2) * (G.r * 2 + 1.2), H - 6 - G.r - rr * (G.r * 2 + 1.1)]; };
+    const pct = () => { const n = bins.reduce((a, b) => a + b, 0) || 1; let below = 0; for (let i = 0; i < REAL; i++) below += bins[i]; return Math.round((below + bins[REAL] / 2) / n * 100); };
+    const frame = now => {
+      const G = geo();
+      g.clearRect(0, 0, W, H);
+      /* pegs */
+      for (let row = 0; row < ROWS; row++) for (let k2 = 0; k2 <= row; k2++) { g.fillStyle = rgba(col.dim, .55); g.beginPath(); g.arc(pegX(G, row, k2), G.top + row * G.sy, 1.6, 0, 6.2832); g.fill(); }
+      /* bin walls */
+      g.strokeStyle = rgba(col.dim, .25); g.lineWidth = 1;
+      for (let b = 0; b <= BINS; b++) { const x = binX(G, b) - G.sx / 2; g.beginPath(); g.moveTo(x, G.binTop + 6); g.lineTo(x, H - 2); g.stroke(); }
+      if (phase === 0) {
+        if (now > nextSpawn && spawned < TOTAL) { balls.push({ path: Array.from({ length: ROWS }, () => Math.random() < .5 ? 0 : 1), t0: now, step: 95 + Math.random() * 30 }); spawned++; nextSpawn = now + 55; }
+        if (spawned >= TOTAL && !balls.length) { phase = 1; phaseT = now; }
+      }
+      /* settled balls */
+      const fade = phase === 3 ? 1 - clamp01((now - phaseT) / 900) : 1;
+      for (let b = 0; b < BINS; b++) for (let n = 0; n < bins[b]; n++) { const [x, y] = stackPos(G, b, n); g.fillStyle = rgba(b < REAL ? col.blue : b === REAL ? col.gold : col.blue, (b > REAL ? .45 : .85) * fade); g.beginPath(); g.arc(x, y, G.r, 0, 6.2832); g.fill(); }
+      /* falling balls */
+      balls = balls.filter(bl => {
+        const f = (now - bl.t0) / bl.step, i = Math.floor(f), fr = f - i;
+        let k2 = 0; for (let j = 0; j < Math.min(i, ROWS); j++) k2 += bl.path[j];
+        if (i >= ROWS) {
+          const bin = k2, [sx2, sy2] = stackPos(G, bin, bins[bin]), x0 = pegX(G, ROWS - 1, k2 - bl.path[ROWS - 1]) + (bl.path[ROWS - 1] - .5) * G.sx;
+          const ft = (now - bl.t0 - ROWS * bl.step) / 260;
+          if (ft >= 1) { bins[bin]++; return false; }
+          const y0 = G.top + ROWS * G.sy, x = x0 + (sx2 - x0) * ft, y = y0 + (sy2 - y0) * ft * ft;
+          g.fillStyle = rgba(col.fg, .9); g.beginPath(); g.arc(x, y, G.r, 0, 6.2832); g.fill(); return true;
+        }
+        const x0 = pegX(G, i, k2), x1 = pegX(G, i + 1, k2 + bl.path[i]), y0 = G.top + i * G.sy - G.sy * .5;
+        const x = x0 + (x1 - x0) * fr, y = y0 + G.sy * fr - Math.sin(Math.PI * fr) * G.sy * .45;
+        g.fillStyle = rgba(col.fg, .9); g.beginPath(); g.arc(x, y, G.r, 0, 6.2832); g.fill();
+        return true;
+      });
+      /* the real start drops in as a gold line, and the verdict follows */
+      if (phase >= 1) {
+        const q = phase === 1 ? clamp01((now - phaseT) / 700) : 1, x = binX(G, REAL);
+        g.strokeStyle = rgba(col.gold, fade); g.lineWidth = 2; g.beginPath(); g.moveTo(x, G.binTop - 4); g.lineTo(x, G.binTop - 4 + (H - G.binTop) * easeIO(q)); g.stroke();
+        g.fillStyle = rgba(col.gold, fade); g.font = '600 10.5px "Geist Mono", ui-monospace, monospace'; g.textAlign = 'center'; g.fillText('REAL START', x, G.binTop - 9); g.textAlign = 'left';
+        if (phase === 1 && q >= 1) { phase = 2; phaseT = now; verd.innerHTML = ''; const b = document.createElement('b'); b.textContent = `Real timing beats ${pct()}%`; verd.append(b, ' of random timings. Under 95%, luck could explain it: not robust.'); }
+      }
+      if (phase === 2 && now - phaseT > 4200) { phase = 3; phaseT = now; }
+      if (phase === 3 && now - phaseT > 900) reset();
+      g.fillStyle = rgba(col.dim, .9); g.font = '400 10px "Geist Mono", ui-monospace, monospace';
+      g.fillText('worse', 4, H - 2 - 0); g.textAlign = 'right'; g.fillText('better', W - 4, H - 2); g.textAlign = 'left';
+    };
+    if (still) {
+      for (let n = 0; n < TOTAL; n++) { let b = 0; for (let j = 0; j < ROWS; j++) b += Math.random() < .5 ? 0 : 1; bins[b]++; }
+      phase = 2; phaseT = Infinity; const draw = () => frame(performance.now()); requestAnimationFrame(draw);
+      verd.innerHTML = ''; const b = document.createElement('b'); b.textContent = `Real timing beats ${pct()}%`; verd.append(b, ' of random timings. Under 95%, luck could explain it: not robust.');
+    } else loopWhileSeen(cv, frame);
+    let to; addEventListener('resize', () => { clearTimeout(to); to = setTimeout(() => { layout(); if (still) frame(performance.now()); }, 150); });
+  };
+
+  /* ---- Out 4: the research desk. Quotes stream down through the seven modules and change on the way ---- */
+  const desk = o => {
+    const pipe = o.querySelector('.pipe[data-flow]');
+    if (!pipe || pipe.dataset.on) return; pipe.dataset.on = 1;
+    const lis = [...pipe.children];
+    lis.forEach(li => { const s = li.querySelector('span'), stat = { 'F3': 'filters luck', 'F6': 'trims risk', 'F7': 'out of sample' }[s.textContent]; if (stat) { const b = document.createElement('b'); b.textContent = stat; s.prepend(b); } });
+    pipe.classList.add('flow');
+    const cv = document.createElement('canvas'); cv.setAttribute('aria-hidden', 'true'); pipe.prepend(cv);
+    let g, W, H, nodes = [], parts = [], last = 0, nextP = 0, col, lit = new Array(lis.length).fill(0);
+    const layout = () => { ({ g, w: W, h: H } = fit(cv)); const c = cv.getBoundingClientRect(); nodes = lis.map(li => { const r = li.getBoundingClientRect(); return r.top - c.top + r.height / 2; }); col = { dim: rgbOf(cssv(o, '--dim')), blue: rgbOf(cssv(o, '--blue')), gold: rgbOf(cssv(o, '--gold')), red: rgbOf(cssv(o, '--red')), violet: rgbOf(cssv(o, '--violet')), green: rgbOf(cssv(o, '--green')), card: rgbOf(cssv(document.documentElement, '--bg')) }; };
+    layout();
+    const CX = 30;
+    /* colour after passing each module: raw, data, signal, kept, combined, screened, sized, forecast */
+    const stageCol = s => [col.dim, col.blue, col.gold, col.gold, col.violet, col.violet, col.green, col.green][Math.min(s, 7)];
+    const frame = now => {
+      const dt = Math.min(.05, (now - (last || now)) / 1000); last = now;
+      g.clearRect(0, 0, W, H);
+      /* the rail */
+      const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, rgba(col.dim, 0)); gr.addColorStop(.1, rgba(col.gold, .35)); gr.addColorStop(.9, rgba(col.green, .35)); gr.addColorStop(1, rgba(col.green, 0));
+      g.strokeStyle = gr; g.lineWidth = 1; g.beginPath(); g.moveTo(CX, 0); g.lineTo(CX, H); g.stroke();
+      if (now > nextP) { parts.push({ y: -4, v: 55 + Math.random() * 30, lane: (Math.random() - .5) * 2, ph: Math.random() * 6.28, s: 0, out: 0, vx: 0, x: CX, a: 1, r: 1.6 + Math.random() * .9 }); nextP = now + 60; }
+      parts = parts.filter(p => {
+        p.y += p.v * dt;
+        while (p.s < nodes.length && p.y >= nodes[p.s]) {
+          lit[p.s] = now;
+          if (p.s === 2 && Math.random() < .38) { p.out = 1; p.vx = -(40 + Math.random() * 60); }
+          if (p.s === 5 && Math.random() < .15) { p.out = 2; }
+          p.s++;
+        }
+        const amp = p.s >= 4 ? 5 : 17;
+        if (p.out === 1) { p.x += p.vx * dt; p.v *= .97; p.a -= dt * 1.1; }
+        else if (p.out === 2) { p.a -= dt * 1.4; p.r *= .985; p.x = CX + p.lane * amp * Math.sin(now / 900 + p.ph); }
+        else p.x = CX + p.lane * amp * Math.sin(now / 900 + p.ph) * (p.s >= 4 ? .6 : 1);
+        if (p.a <= 0 || p.y > H + 6 || p.x < -6) return false;
+        const c = p.out === 1 ? col.red : stageCol(p.s);
+        g.fillStyle = rgba(c, .9 * p.a); g.beginPath(); g.arc(p.x, p.y, p.r, 0, 6.2832); g.fill();
+        if (p.s >= 6 && !p.out) { g.fillStyle = rgba(c, .18 * p.a); g.beginPath(); g.arc(p.x, p.y, p.r * 3, 0, 6.2832); g.fill(); }
+        return true;
+      });
+      /* the seven module nodes, lit as data passes */
+      nodes.forEach((y, i) => {
+        const hot = clamp01(1 - (now - lit[i]) / 500), c = stageCol(i + 1);
+        g.fillStyle = rgba(col.card, 1); g.beginPath(); g.arc(CX, y, 7, 0, 6.2832); g.fill();
+        g.strokeStyle = rgba(c, .7 + .3 * hot); g.lineWidth = 2; g.beginPath(); g.arc(CX, y, 6, 0, 6.2832); g.stroke();
+        if (hot > 0) { g.fillStyle = rgba(c, .35 * hot); g.beginPath(); g.arc(CX, y, 11, 0, 6.2832); g.fill(); }
+        lis[i].classList.toggle('lit', hot > .2);
+      });
+    };
+    if (still) { const draw = () => { last = 0; for (let n = 0; n < 40; n++) frame(performance.now() + n * 16); }; requestAnimationFrame(draw); lis.forEach(l => l.classList.add('lit')); }
+    else loopWhileSeen(pipe, frame);
+    let to; addEventListener('resize', () => { clearTimeout(to); to = setTimeout(layout, 150); });
+  };
+
+  document.querySelectorAll('.galton').forEach(cv => galton(cv.closest('.out')));
+  document.querySelectorAll('.pipe[data-flow]').forEach(p => seen(p, () => setTimeout(() => desk(p.closest('.out')), fly ? 1800 : 0)));
+  document.querySelectorAll('.dots.btc').forEach(b => {
+    const o = b.closest('.out');
+    seen(o, () => {
+      const wait = () => { if (b.querySelectorAll('i.lit').length >= b.children.length || !fly) setTimeout(() => treasury(o), fly ? 500 : 0); else setTimeout(wait, 250); };
+      wait();
+    }, '0px 0px -25% 0px');
+  });
 
   /* =========================================================
      5. Address type, from the format only
