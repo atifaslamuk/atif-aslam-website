@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.0.0 (23 December 2026)
+
+- New design: a dark night-sky page with a star field behind the whole page, shooting stars and a passing satellite.
+- The headline decodes itself on load; charts are built by stars that fly in and land as data points.
+- New chain browser: step through receiving and spending to see when a public key becomes visible.
+- New strategy lab: a moving-average crossover on simulated prices, with a 56-setting heatmap and a luck test.
+- Address-type checker, Selected work, Path and Ask sections rebuilt; "Financial redress and claims resolution" for the Co-op years.
+- All fonts, scripts and images self-hosted under a strict Content Security Policy; nothing is loaded from other sites.
+
 ## 1.1.5 (22 December 2026)
 
 - "Strategist" changed to "analyst" in the title line, description, share image and share text.
